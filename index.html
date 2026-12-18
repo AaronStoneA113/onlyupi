@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>OnlyUPI — Offline UPI QR &amp; Payment Card Generator</title>
+    <meta
+      name="description"
+      content="Generate clean, scannable UPI payment cards, custom-amount QRs, A4/A5 counter standees, and Wi-Fi/URL QR cards 100% offline in your browser. Zero login, zero tracking."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://onlyupi.pages.dev/" />
+    <meta property="og:title" content="OnlyUPI — Offline UPI QR &amp; Payment Card Generator" />
+    <meta
+      property="og:description"
+      content="Create print-ready UPI payment cards, custom-amount QRs, and multi-up A4 standees locally in your browser."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://onlyupi.pages.dev/" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://img.buymeacoffee.com; font-src 'self'; connect-src 'self';"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1.5' y='1.5' width='25' height='25' rx='6' fill='%2313161b' stroke='%23f59e0b' stroke-width='1.5'/%3E%3Crect x='6' y='6' width='6' height='6' rx='1' fill='none' stroke='%23eef1f6' stroke-width='1.8'/%3E%3Crect x='16' y='6' width='6' height='6' rx='1' fill='none' stroke='%23eef1f6' stroke-width='1.8'/%3E%3Crect x='6' y='16' width='6' height='6' rx='1' fill='none' stroke='%23eef1f6' stroke-width='1.8'/%3E%3Crect x='16' y='16' width='6' height='6' rx='6' fill='%23f59e0b'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <svg
+            class="brand-icon"
+            width="28"
+            height="28"
+            viewBox="0 0 28 28"
+            fill="none"
+            style="forced-color-adjust: none"
+            aria-hidden="true"
+          >
+            <rect x="1.5" y="1.5" width="25" height="25" rx="6" fill="#13161b" stroke="#f59e0b" stroke-width="1.5" />
+            <rect x="5.5" y="5.5" width="6.5" height="6.5" rx="1.2" stroke="#eef1f6" stroke-width="1.6" />
+            <rect x="16" y="5.5" width="6.5" height="6.5" rx="1.2" stroke="#eef1f6" stroke-width="1.6" />
+            <rect x="5.5" y="16" width="6.5" height="6.5" rx="1.2" stroke="#eef1f6" stroke-width="1.6" />
+            <rect x="16" y="16" width="3" height="3" fill="#f59e0b" />
+            <rect x="19.5" y="19.5" width="3" height="3" fill="#f59e0b" />
+            <rect x="16" y="20" width="2.5" height="2.5" fill="#eef1f6" />
+          </svg>
+          <div class="brand-text">
+            <span class="brand-name">OnlyUPI</span>
+            <span class="brand-sub">Offline QR &amp; Payment Cards</span>
+          </div>
+        </div>
+
+        <nav class="mode-tabs" role="tablist" aria-label="QR Mode">
+          <button
+            type="button"
+            class="mode-tab active"
+            id="tabUpi"
+            role="tab"
+            aria-selected="true"
+            data-main-mode="upi"
+          >
+            UPI Card
+          </button>
+          <button
+            type="button"
+            class="mode-tab"
+            id="tabGeneral"
+            role="tab"
+            aria-selected="false"
+            data-main-mode="general"
+          >
+            General QR
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn-xs" id="resetAllBtn" title="Reset all fields to defaults">Reset</button>
+          <button
+            type="button"
+            class="icon-btn"
+            id="themeToggle"
+            aria-label="Toggle light or dark theme"
+            title="Toggle theme"
+          >
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="main-layout">
+        <aside class="sidebar" aria-label="QR Controls">
+          <!-- UPI MODE PANEL -->
+          <div id="upiPanel" class="panel-group">
+            <section class="card-section">
+              <div class="section-head">
+                <h2>UPI Details</h2>
+                <div class="profile-bar">
+                  <select id="profileSelect" class="select-sm" aria-label="Saved UPI profiles">
+                    <option value="">Saved Profiles</option>
+                  </select>
+                  <button type="button" class="btn-xs" id="saveProfileBtn" title="Save current UPI ID locally">Save</button>
+                  <button type="button" class="btn-xs btn-danger" id="deleteProfileBtn" title="Delete selected profile" hidden>Del</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="label-row">
+                  <label for="upiPrefix">UPI ID (VPA)</label>
+                  <span class="psp-inline" id="detectedPspPill">Google Pay</span>
+                </div>
+                <div class="vpa-combo">
+                  <input
+                    type="text"
+                    id="upiPrefix"
+                    placeholder="name or 9876543210"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                  <select id="upiHandle" aria-label="UPI Handle">
+                    <optgroup label="Google Pay">
+                      <option value="okicici">@okicici</option>
+                      <option value="okaxis">@okaxis</option>
+                      <option value="oksbi">@oksbi</option>
+                      <option value="okhdfcbank">@okhdfcbank</option>
+                    </optgroup>
+                    <optgroup label="PhonePe">
+                      <option value="ybl">@ybl</option>
+                      <option value="ibl">@ibl</option>
+                      <option value="axl">@axl</option>
+                    </optgroup>
+                    <optgroup label="Paytm">
+                      <option value="paytm">@paytm</option>
+                      <option value="ptsbi">@ptsbi</option>
+                      <option value="pthdfc">@pthdfc</option>
+                      <option value="ptaxis">@ptaxis</option>
+                      <option value="ptyes">@ptyes</option>
+                    </optgroup>
+                    <optgroup label="BHIM / Amazon / WhatsApp">
+                      <option value="upi">@upi</option>
+                      <option value="apl">@apl</option>
+                      <option value="rapl">@rapl</option>
+                      <option value="waicici">@waicici</option>
+                      <option value="wahdfcbank">@wahdfcbank</option>
+                    </optgroup>
+                    <optgroup label="Banks">
+                      <option value="sbi">@sbi</option>
+                      <option value="icici">@icici</option>
+                      <option value="hdfcbank">@hdfcbank</option>
+                      <option value="axisbank">@axisbank</option>
+                      <option value="kotak">@kotak</option>
+                      <option value="barodampay">@barodampay</option>
+                    </optgroup>
+                    <option value="custom">Custom @...</option>
+                  </select>
+                </div>
+                <div id="customHandleWrap" class="custom-handle-wrap" hidden>
+                  <span class="at-prefix">@</span>
+                  <input type="text" id="upiCustomHandle" placeholder="mybank" autocomplete="off" spellcheck="false" />
+                </div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="payeeName">Payee / Shop Name</label>
+                  <input type="text" id="payeeName" placeholder="e.g. Sharma Store" maxlength="50" />
+                </div>
+                <div class="field">
+                  <label for="pspOverride">App Badge</label>
+                  <select id="pspOverride">
+                    <option value="auto">Auto-detect</option>
+                    <option value="gpay">Google Pay</option>
+                    <option value="phonepe">PhonePe</option>
+                    <option value="paytm">Paytm</option>
+                    <option value="bhim">BHIM UPI</option>
+                    <option value="amazon">Amazon Pay</option>
+                    <option value="whatsapp">WhatsApp Pay</option>
+                    <option value="bank">Bank UPI</option>
+                    <option value="custom">Custom</option>
+                    <option value="none">Hide Badge</option>
+                  </select>
+                </div>
+              </div>
+
+              <details class="sub-collapse" id="taglineCollapse">
+                <summary>Tagline &amp; Display Options</summary>
+                <div class="collapse-body">
+                  <div class="field">
+                    <label for="cardSubtitle">Tagline</label>
+                    <input type="text" id="cardSubtitle" placeholder="Scan &amp; Pay with any UPI app" maxlength="60" />
+                  </div>
+
+                  <div class="toggle-grid">
+                    <label class="check-label">
+                      <input type="checkbox" id="showUpiIdText" checked />
+                      <span>Show UPI ID</span>
+                    </label>
+                    <label class="check-label">
+                      <input type="checkbox" id="badgeInQrCenter" checked />
+                      <span>App icon in QR center</span>
+                    </label>
+                  </div>
+
+                  <div id="customBadgeFields" class="custom-badge-box" hidden>
+                    <div class="field">
+                      <label for="customBadgeName">Custom Badge Name</label>
+                      <input type="text" id="customBadgeName" placeholder="Store Pay" maxlength="24" />
+                    </div>
+                    <div class="logo-upload-row">
+                      <label class="btn-sm file-btn" for="badgeLogoInput">Custom Badge Logo</label>
+                      <input type="file" id="badgeLogoInput" accept="image/*" hidden />
+                      <button type="button" class="btn-sm" id="clearBadgeLogoBtn" hidden>Remove Icon</button>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </section>
+
+            <section class="card-section">
+              <div class="section-head">
+                <h2>Amount Mode</h2>
+              </div>
+              <div class="segmented" role="group" aria-label="UPI Amount Mode">
+                <button type="button" class="seg-btn active" data-amount-mode="open">Open QR</button>
+                <button type="button" class="seg-btn" data-amount-mode="fixed">Amount QR</button>
+                <button type="button" class="seg-btn" data-amount-mode="both">Both (Dual)</button>
+              </div>
+
+              <details id="amountDetails" class="sub-collapse is-disabled">
+                <summary id="amountSummary">Amount &amp; Note (Disabled in Open QR)</summary>
+                <div class="collapse-body">
+                  <div class="field-row">
+                    <div class="field">
+                      <label for="upiAmount">Amount (₹)</label>
+                      <div class="num-wrap">
+                        <input
+                          type="text"
+                          id="upiAmount"
+                          inputmode="decimal"
+                          data-numeric="decimal"
+                          value="500"
+                          placeholder="0.00"
+                          disabled
+                        />
+                        <div class="num-steppers">
+                          <button type="button" class="step-up" data-target="upiAmount" aria-label="Increase amount" disabled>▲</button>
+                          <button type="button" class="step-down" data-target="upiAmount" aria-label="Decrease amount" disabled>▼</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label for="upiNote">Note</label>
+                      <input type="text" id="upiNote" placeholder="Order #104 / Rent" maxlength="40" disabled />
+                    </div>
+                  </div>
+                  <div class="quick-chips">
+                    <button type="button" class="chip" data-amt="100" disabled>₹100</button>
+                    <button type="button" class="chip" data-amt="200" disabled>₹200</button>
+                    <button type="button" class="chip" data-amt="500" disabled>₹500</button>
+                    <button type="button" class="chip" data-amt="1000" disabled>₹1,000</button>
+                    <button type="button" class="chip" data-amt="2000" disabled>₹2,000</button>
+                  </div>
+                </div>
+              </details>
+            </section>
+          </div>
+
+          <!-- GENERAL QR PANEL -->
+          <div id="generalPanel" class="panel-group" hidden>
+            <section class="card-section">
+              <div class="section-head">
+                <h2>General QR Type</h2>
+              </div>
+              <div class="segmented" role="group" aria-label="General QR Type">
+                <button type="button" class="seg-btn active" data-gen-type="url">URL</button>
+                <button type="button" class="seg-btn" data-gen-type="wifi">Wi-Fi</button>
+                <button type="button" class="seg-btn" data-gen-type="text">Text</button>
+              </div>
+
+              <div id="genUrlFields" class="gen-fields">
+                <div class="field">
+                  <label for="genUrlInput">Website / Link</label>
+                  <input type="url" id="genUrlInput" placeholder="https://example.com" />
+                </div>
+                <div class="field">
+                  <label for="genTitleInput">Card Title</label>
+                  <input type="text" id="genTitleInput" placeholder="Visit Website" maxlength="50" />
+                </div>
+              </div>
+
+              <div id="genWifiFields" class="gen-fields" hidden>
+                <div class="field">
+                  <label for="wifiSsid">Wi-Fi Network Name (SSID)</label>
+                  <input type="text" id="wifiSsid" placeholder="MyHomeWiFi" maxlength="40" />
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="wifiPass">Password</label>
+                    <input type="text" id="wifiPass" placeholder="••••••••" maxlength="64" />
+                  </div>
+                  <div class="field">
+                    <label for="wifiSec">Security</label>
+                    <select id="wifiSec">
+                      <option value="WPA">WPA/WPA2</option>
+                      <option value="WEP">WEP</option>
+                      <option value="nopass">Open (No Pass)</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="check-label">
+                  <input type="checkbox" id="showWifiPass" checked />
+                  <span>Show password on printed card</span>
+                </label>
+              </div>
+
+              <div id="genTextFields" class="gen-fields" hidden>
+                <div class="field">
+                  <label for="genTextInput">Plain Text / Contact Note</label>
+                  <textarea id="genTextInput" rows="3" placeholder="Enter any text, phone, or note..."></textarea>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- CARD STYLE -->
+          <section class="card-section">
+            <div class="section-head">
+              <h2>Card Style</h2>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="cardTemplate">Card Theme</label>
+                <select id="cardTemplate">
+                  <option value="paper">Crisp Paper (Print)</option>
+                  <option value="slate">Dark Slate</option>
+                  <option value="amber">Amber Standee</option>
+                  <option value="cobalt">Midnight Cobalt</option>
+                  <option value="mint">Mint Fresh</option>
+                  <option value="terracotta">Terracotta Cream</option>
+                  <option value="indigo">Royal Indigo</option>
+                  <option value="mono">Monochrome Ink</option>
+                  <option value="custom">Custom Colors</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="qrStyle">QR Modules</label>
+                <select id="qrStyle">
+                  <option value="rounded">Rounded</option>
+                  <option value="square">Sharp Square</option>
+                  <option value="dots">Dots</option>
+                  <option value="diamond">Diamond</option>
+                  <option value="classy">Classy</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="sub-collapse" id="styleDetails">
+              <summary>Logo, Accent &amp; Custom Colors</summary>
+              <div class="collapse-body">
+                <div class="field-row">
+                  <div class="field">
+                    <label for="accentColor">Accent Color</label>
+                    <div class="color-row">
+                      <input type="color" id="accentColor" value="#f59e0b" />
+                      <span id="accentHex" class="mono-tag">#f59e0b</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="logoPlacement">Logo Placement</label>
+                    <select id="logoPlacement">
+                      <option value="center">Center of QR</option>
+                      <option value="header">Card Header</option>
+                      <option value="both">Both</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="customSchemeFields" class="custom-scheme-grid" hidden>
+                  <div class="field">
+                    <label for="customCardBg">Card Bg</label>
+                    <div class="color-row">
+                      <input type="color" id="customCardBg" value="#13161b" />
+                      <span class="mono-tag" id="customBgHex">#13161b</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="customCardFg">Text</label>
+                    <div class="color-row">
+                      <input type="color" id="customCardFg" value="#eef1f6" />
+                      <span class="mono-tag" id="customFgHex">#eef1f6</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="customQrBg">QR Bg</label>
+                    <div class="color-row">
+                      <input type="color" id="customQrBg" value="#ffffff" />
+                      <span class="mono-tag" id="customQrBgHex">#ffffff</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="customQrFg">QR Ink</label>
+                    <div class="color-row">
+                      <input type="color" id="customQrFg" value="#0b0d10" />
+                      <span class="mono-tag" id="customQrFgHex">#0b0d10</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="logo-upload-row">
+                  <label class="btn-sm file-btn" for="logoInput">Upload Logo</label>
+                  <input type="file" id="logoInput" accept="image/*" hidden />
+                  <button type="button" class="btn-sm" id="clearLogoBtn" hidden>Remove Logo</button>
+                  <label class="btn-sm file-btn" for="qrDecodeInput" title="Drop or pick an existing QR screenshot to extract its UPI ID">
+                    Import QR
+                  </label>
+                  <input type="file" id="qrDecodeInput" accept="image/*" hidden />
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- PRINT & EXPORT -->
+          <section class="card-section">
+            <div class="section-head">
+              <h2>Print &amp; Export</h2>
+              <button type="button" class="btn-xs" id="togglePaperBtn" title="Preview how this layout prints on paper">
+                Paper Preview
+              </button>
+            </div>
+            <div class="field">
+              <label for="exportLayout">PDF / Print Layout</label>
+              <select id="exportLayout">
+                <option value="single-a5">A5 Standee (148×210mm)</option>
+                <option value="single-a4">A4 Poster (210×297mm)</option>
+                <option value="multi-2up">A4 2-Up Standees</option>
+                <option value="multi-4up">A4 4-Up Wallet Cards</option>
+              </select>
+            </div>
+            <div class="export-grid">
+              <button type="button" class="btn-primary" id="downloadPngBtn">PNG (HD)</button>
+              <button type="button" class="btn-secondary" id="downloadSvgBtn">SVG Vector</button>
+              <button type="button" class="btn-secondary" id="downloadPdfBtn">Print PDF</button>
+              <button type="button" class="btn-secondary" id="copyLinkBtn">Copy Link</button>
+            </div>
+          </section>
+        </aside>
+
+        <main class="workspace" id="workspaceArea">
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <div class="drop-box">
+              <strong>Drop QR Screenshot or Logo</strong>
+              <span>QR images auto-decode UPI ID · Logos attach to card (Ctrl+V works too)</span>
+            </div>
+          </div>
+
+          <div class="workspace-top">
+            <div class="status-bar">
+              <span class="status-pill" id="scanStatusPill">Ready · High Contrast</span>
+              <span class="status-note" id="payloadNote">Static UPI QRs never expire</span>
+            </div>
+            <div class="view-switch">
+              <div class="zoom-bar" role="group" aria-label="Zoom Preview">
+                <button type="button" class="btn-xs" id="zoomOutBtn" title="Zoom out" disabled>−</button>
+                <button type="button" class="btn-xs" id="zoomResetBtn" title="Reset zoom">100%</button>
+                <button type="button" class="btn-xs" id="zoomInBtn" title="Zoom in">+</button>
+                <button type="button" class="btn-xs" id="fullscreenBtn" title="Full-screen preview">⛶</button>
+              </div>
+              <div class="segmented-sm" role="group" aria-label="Preview Mode">
+                <button type="button" class="seg-btn active" id="viewCardBtn" data-preview-mode="card">Card View</button>
+                <button type="button" class="seg-btn" id="viewPaperBtn" data-preview-mode="paper">Paper Preview</button>
+              </div>
+              <button type="button" class="btn-xs" id="shareCardBtn" hidden>Share</button>
+            </div>
+          </div>
+
+          <div class="preview-stage" id="previewStage">
+            <canvas id="previewCanvas" class="preview-canvas" title="Click for full-screen preview" aria-label="QR Payment Card Preview"></canvas>
+          </div>
+
+          <div class="payload-inspector">
+            <span class="payload-label">Encoded Payload</span>
+            <code id="payloadText" class="payload-code">upi://pay?pa=name@okicici&amp;pn=Abhishek%20Roy&amp;cu=INR</code>
+          </div>
+        </main>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-left">
+          <span>OnlyUPI · 100% Client-Side</span>
+          <a href="https://toolchest.pages.dev/" target="_blank" rel="noopener noreferrer">ToolChest</a>
+          <details class="footer-details">
+            <summary>About &amp; Formats</summary>
+            <p>
+              Generates NPCI-compliant <code>upi://pay</code> QR codes, Wi-Fi (<code>WIFI:T:WPA</code>), and URL cards
+              completely offline. Exports HD PNG, vector SVG, and A4/A5 print PDFs with zero server uploads.
+            </p>
+          </details>
+        </div>
+
+        <div class="support-row">
+          <div class="smoke-wrap">
+            <div id="smokePopover" class="smoke-popover" role="dialog" aria-label="Buy me a smoke UPI QR" hidden>
+              <div class="popover-head">
+                <strong>Scan &amp; Pay</strong>
+                <button type="button" class="btn-xs" id="smokeCloseBtn" aria-label="Close QR popup">✕</button>
+              </div>
+              <div class="popover-qr-frame" id="smokeQrTrigger" title="Click for full-screen QR">
+                <img src="assets/smoke-qr.png" alt="Abhishek Roy UPI QR Code" />
+              </div>
+              <span class="popover-note">Click QR for full screen · Any UPI app</span>
+            </div>
+            <button type="button" class="chai-btn smoke-btn" id="smokeBtn" aria-expanded="false" aria-controls="smokePopover">
+              <span class="btn-emoji" aria-hidden="true">🚬</span>
+              <span>Buy me a smoke</span>
+            </button>
+          </div>
+          <a
+            href="https://buymeachai.in/roy_a13"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="chai-btn"
+          >
+            <span class="btn-emoji" aria-hidden="true">☕</span>
+            <span>Buy me a chai</span>
+          </a>
+          <a
+            href="https://www.buymeacoffee.com/roy_a13"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="bmc-link"
+          >
+            <img
+              src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%F0%9F%8D%BA&slug=roy_a13&button_colour=f5c211&font_colour=000000&font_family=Poppins&outline_colour=000000&coffee_colour=FFDD00"
+              alt="Buy me a coffee"
+              height="36"
+            />
+          </a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Full-screen QR Lightbox -->
+    <div id="lightboxModal" class="lightbox-backdrop" role="dialog" aria-modal="true" aria-label="Full-screen QR Preview" hidden>
+      <div class="lightbox-inner">
+        <div class="lightbox-bar">
+          <span id="lightboxTitle">Full-Screen Preview</span>
+          <button type="button" class="btn-sm" id="lightboxCloseBtn">Close</button>
+        </div>
+        <img id="lightboxImg" alt="Full-screen QR preview" />
+      </div>
+    </div>
+
+    <script src="vendor/qrcode.min.js"></script>
+    <script src="vendor/jsQR.min.js"></script>
+    <script src="vendor/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
