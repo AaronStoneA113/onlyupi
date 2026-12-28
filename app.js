@@ -734,11 +734,12 @@
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}">${shapes}</svg>`;
     const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = "onlyupi-qr.svg";
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   function exportPng() {
@@ -811,15 +812,25 @@
         const decoded = jsQR(imgData.data, c.width, c.height);
         if (decoded && decoded.data) {
           if (decoded.data.startsWith("upi://pay")) {
-            const url = new URL(decoded.data);
-            if (url.searchParams.get("pa")) setUpiIdParts(url.searchParams.get("pa"));
-            if (url.searchParams.get("pn")) $("payeeName").value = url.searchParams.get("pn");
-            if (url.searchParams.get("am")) {
-              $("upiAmount").value = url.searchParams.get("am");
-              setAmountMode("fixed");
+            let url = null;
+            try {
+              url = new URL(decoded.data);
+            } catch {
+              url = null;
             }
-            if (url.searchParams.get("tn")) $("upiNote").value = url.searchParams.get("tn");
-            setMainMode("upi");
+            if (url) {
+              if (url.searchParams.get("pa")) setUpiIdParts(url.searchParams.get("pa"));
+              if (url.searchParams.get("pn")) $("payeeName").value = url.searchParams.get("pn");
+              if (url.searchParams.get("am")) {
+                $("upiAmount").value = url.searchParams.get("am");
+                setAmountMode("fixed");
+              }
+              if (url.searchParams.get("tn")) $("upiNote").value = url.searchParams.get("tn");
+              setMainMode("upi");
+            } else {
+              setMainMode("general");
+              $("genTextInput").value = decoded.data;
+            }
           } else {
             setMainMode("general");
             $("genTextInput").value = decoded.data;
@@ -881,9 +892,18 @@
     renderPreview();
   }
 
+  function readProfiles() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
   function loadProfiles() {
     const sel = $("profileSelect");
-    const list = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]");
+    const list = readProfiles();
     sel.innerHTML = `<option value="">Saved Profiles</option>`;
     list.forEach((p, idx) => {
       const opt = document.createElement("option");
@@ -1097,16 +1117,20 @@
     $("saveProfileBtn").addEventListener("click", () => {
       const pa = getFullUpiId();
       if (!pa) return;
-      const list = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]");
+      const list = readProfiles();
       const name = $("payeeName").value.trim();
       const idx = list.findIndex((p) => p.pa === pa);
       if (idx >= 0) list[idx] = { pa, name };
       else list.push({ pa, name });
-      localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+      try {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+      } catch {
+        return;
+      }
       loadProfiles();
     });
     $("profileSelect").addEventListener("change", (e) => {
-      const list = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]");
+      const list = readProfiles();
       const p = list[Number(e.target.value)];
       $("deleteProfileBtn").hidden = !p;
       if (!p) return;
@@ -1116,9 +1140,13 @@
     });
     $("deleteProfileBtn").addEventListener("click", () => {
       const idx = Number($("profileSelect").value);
-      const list = JSON.parse(localStorage.getItem(PROFILES_KEY) || "[]");
+      const list = readProfiles();
       list.splice(idx, 1);
-      localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+      try {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(list));
+      } catch {
+        return;
+      }
       loadProfiles();
     });
 
@@ -1127,8 +1155,12 @@
     $("downloadPdfBtn").addEventListener("click", exportPdf);
     $("copyLinkBtn").addEventListener("click", async () => {
       const txt = $("payloadText").textContent;
-      await navigator.clipboard.writeText(txt);
-      $("copyLinkBtn").textContent = "Copied!";
+      try {
+        await navigator.clipboard.writeText(txt);
+        $("copyLinkBtn").textContent = "Copied!";
+      } catch {
+        $("copyLinkBtn").textContent = "Copy failed";
+      }
       setTimeout(() => ($("copyLinkBtn").textContent = "Copy Link"), 1500);
     });
 

@@ -78,7 +78,7 @@ code {
 .app-shell {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -982,7 +982,7 @@ select:focus {
 @media (max-width: 900px) {
   .app-shell {
     height: auto;
-    min-height: 100vh;
+    min-height: 100dvh;
     overflow: visible;
   }
   .topbar {
@@ -1016,5 +1016,11 @@ select:focus {
   .smoke-popover {
     left: 0;
     right: auto;
+  }
+  .brand-name {
+    font-size: clamp(15px, 4vw, 17px);
+  }
+  .mode-tab, .btn-primary, .btn-secondary, .icon-btn, .sidebar select, .sidebar input:not([type="color"]):not([type="checkbox"]) {
+    min-height: 44px;
   }
 }
