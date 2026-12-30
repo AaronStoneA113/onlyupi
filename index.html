@@ -88,13 +88,12 @@
         </nav>
 
         <div class="topbar-actions">
-          <button type="button" class="btn-xs" id="resetAllBtn" title="Reset all fields to defaults">Reset</button>
+          <button type="button" class="btn-xs" id="resetAllBtn">Reset</button>
           <button
             type="button"
             class="icon-btn"
             id="themeToggle"
             aria-label="Toggle light or dark theme"
-            title="Toggle theme"
           >
             <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="4"></circle>
@@ -118,8 +117,8 @@
                   <select id="profileSelect" class="select-sm" aria-label="Saved UPI profiles">
                     <option value="">Saved Profiles</option>
                   </select>
-                  <button type="button" class="btn-xs" id="saveProfileBtn" title="Save current UPI ID locally">Save</button>
-                  <button type="button" class="btn-xs btn-danger" id="deleteProfileBtn" title="Delete selected profile" hidden>Del</button>
+                  <button type="button" class="btn-xs" id="saveProfileBtn">Save</button>
+                  <button type="button" class="btn-xs btn-danger" id="deleteProfileBtn" hidden>Del</button>
                 </div>
               </div>
 
@@ -430,7 +429,7 @@
                   <label class="btn-sm file-btn" for="logoInput">Upload Logo</label>
                   <input type="file" id="logoInput" accept="image/*" hidden />
                   <button type="button" class="btn-sm" id="clearLogoBtn" hidden>Remove Logo</button>
-                  <label class="btn-sm file-btn" for="qrDecodeInput" title="Drop or pick an existing QR screenshot to extract its UPI ID">
+                  <label class="btn-sm file-btn" for="qrDecodeInput">
                     Import QR
                   </label>
                   <input type="file" id="qrDecodeInput" accept="image/*" hidden />
@@ -443,7 +442,7 @@
           <section class="card-section">
             <div class="section-head">
               <h2>Print &amp; Export</h2>
-              <button type="button" class="btn-xs" id="togglePaperBtn" title="Preview how this layout prints on paper">
+              <button type="button" class="btn-xs" id="togglePaperBtn">
                 Paper Preview
               </button>
             </div>
@@ -480,10 +479,10 @@
             </div>
             <div class="view-switch">
               <div class="zoom-bar" role="group" aria-label="Zoom Preview">
-                <button type="button" class="btn-xs" id="zoomOutBtn" title="Zoom out" disabled>−</button>
-                <button type="button" class="btn-xs" id="zoomResetBtn" title="Reset zoom">100%</button>
-                <button type="button" class="btn-xs" id="zoomInBtn" title="Zoom in">+</button>
-                <button type="button" class="btn-xs" id="fullscreenBtn" title="Full-screen preview">⛶</button>
+                <button type="button" class="btn-xs" id="zoomOutBtn" aria-label="Zoom out" disabled>−</button>
+                <button type="button" class="btn-xs" id="zoomResetBtn" aria-label="Reset zoom">100%</button>
+                <button type="button" class="btn-xs" id="zoomInBtn" aria-label="Zoom in">+</button>
+                <button type="button" class="btn-xs" id="fullscreenBtn" aria-label="Full-screen preview">⛶</button>
               </div>
               <div class="segmented-sm" role="group" aria-label="Preview Mode">
                 <button type="button" class="seg-btn active" id="viewCardBtn" data-preview-mode="card">Card View</button>
@@ -494,7 +493,7 @@
           </div>
 
           <div class="preview-stage" id="previewStage">
-            <canvas id="previewCanvas" class="preview-canvas" title="Click for full-screen preview" aria-label="QR Payment Card Preview"></canvas>
+            <canvas id="previewCanvas" class="preview-canvas" aria-label="QR Payment Card Preview"></canvas>
           </div>
 
           <div class="payload-inspector">
@@ -522,9 +521,9 @@
             <div id="smokePopover" class="smoke-popover" role="dialog" aria-label="Buy me a smoke UPI QR" hidden>
               <div class="popover-head">
                 <strong>Scan &amp; Pay</strong>
-                <button type="button" class="btn-xs" id="smokeCloseBtn" aria-label="Close QR popup">✕</button>
+                <button type="button" class="btn-xs" id="smokeCloseBtn" aria-label="Close QR popup"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
               </div>
-              <div class="popover-qr-frame" id="smokeQrTrigger" title="Click for full-screen QR">
+              <div class="popover-qr-frame" id="smokeQrTrigger">
                 <img src="assets/smoke-qr.png" alt="Abhishek Roy UPI QR Code" />
               </div>
               <span class="popover-note">Click QR for full screen · Any UPI app</span>
